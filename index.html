@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romain Bachmann, projets</title>
+<meta name="claude:search" content="Site portfolio sombre de type galerie qui présente six projets : une montre modélisée dans Inventor, un court film 3D, deux villes reconstruites en 3D, une application photo et un simulateur d'automate. L'accueil fait défiler les grandes images, chaque projet a sa propre page avec texte, film et galerie agrandissable, et une page à propos résume les outils.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  une galerie d'atelier : sobre, les images parlent
+   IDEA   la salle de projection d'un studio : fond noir, grandes images plein cadre, chaque projet a sa propre salle
+   PICTURE à l'accueil, les couvertures des six projets qui se succèdent en plein écran ; dans chaque projet, son film et sa galerie
+   COLOUR noir graphite, blanc cassé, gris de légende, un seul rouge pour les repères
+   TYPE   Archivo 800 pour les titres, Inter pour le texte
+   LAYOUT accueil : grand visuel, puis une rangée par projet ; page projet : image plein cadre, fiche, texte en deux colonnes, film, galerie en mosaïque, projet suivant */
+:root{color-scheme:dark;--bg:#0d0e10;--bg2:#16181b;--ink:#f1efea;--mute:#9b9fa6;--line:#2a2d32;--red:#ff4545}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
+/* en-tête */
+.top{position:sticky;top:0;z-index:20;background:rgba(13,14,16,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 17px/1 Archivo,sans-serif;text-decoration:none;letter-spacing:-.01em}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.nav{display:flex;gap:4px 22px;flex-wrap:wrap;font-size:15px}
+.nav a{text-decoration:none;color:var(--mute);padding:8px 0}
+.nav a:hover,.nav a[aria-current=page]{color:var(--ink)}
+/* accueil */
+.reel{position:relative;height:min(82svh,820px);min-height:460px;overflow:hidden;background:#000}
+.reel figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.4s ease}
+.reel figure.on{opacity:1}
+.reel img{width:100%;height:100%;object-fit:cover}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.72) 100%);pointer-events:none}
+.reel .cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding-bottom:clamp(24px,4vw,48px)}
+.reel h1{font:800 clamp(40px,7vw,92px)/.98 Archivo,sans-serif;letter-spacing:-.03em;margin:0;max-width:14ch}
+.reel p{margin:14px 0 0;font-size:clamp(16px,1.6vw,19px);max-width:52ch;color:#e3e1dc}
+.now{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.now a{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;background:var(--ink);color:#111;text-decoration:none;font-weight:600;border-radius:999px}
+.now a:hover{background:var(--red);color:#fff}
+.dots{display:flex;gap:6px}
+.dots button{width:34px;height:44px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.dots button::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;background:rgba(255,255,255,.35)}
+.dots button[aria-current=true]::before{background:#fff}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 64px;padding-block:clamp(48px,7vw,96px) 24px}
+.intro h2{font:800 clamp(30px,3.6vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.intro p{margin:0;color:var(--mute);font-size:17px;max-width:60ch}
+.rows{display:grid;gap:clamp(48px,6vw,88px);padding-block:32px clamp(64px,8vw,120px)}
+.row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:end;text-decoration:none}
+.row:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.row:nth-child(even) .ph{order:2}
+.ph{overflow:hidden;aspect-ratio:16/10;background:var(--bg2);border-radius:4px}
+.fit img{object-fit:contain!important;background:#0f1318}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.row:hover .ph img{transform:scale(1.035)}
+.num{font:500 14px/1 Inter,sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+.row h3{font:800 clamp(28px,3.4vw,44px)/1.04 Archivo,sans-serif;letter-spacing:-.02em;margin:10px 0 12px}
+.row p{margin:0;color:var(--mute);max-width:44ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chips span{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:#cfcdc8}
+.more{display:inline-flex;margin-top:20px;font-weight:600;border-bottom:1px solid currentColor;padding-bottom:2px}
+.row:hover .more{color:var(--red)}
+/* page projet */
+.hero{position:relative;height:min(78svh,780px);min-height:420px;background:#000;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.78) 100%)}
+.hero .cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding-bottom:clamp(22px,4vw,44px)}
+.hero h1{font:800 clamp(38px,6vw,80px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:8px 0 0;max-width:18ch;text-wrap:balance}
+.back{display:inline-flex;align-items:center;min-height:40px;color:#e3e1dc;text-decoration:none;font-size:15px}
+.back:hover{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.facts div{padding:18px 0 18px 0;border-right:1px solid var(--line);padding-inline:0 20px}
+.facts div+div{padding-left:20px}
+.facts div:last-child{border-right:0}
+.facts i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.facts b{font-weight:500;font-size:15px}
+.story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px clamp(32px,5vw,80px);padding-block:clamp(40px,6vw,80px)}
+.story .lead{font:500 clamp(20px,2vw,26px)/1.4 Inter,sans-serif;margin:0;letter-spacing:-.01em}
+.story h2{font:700 15px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 10px}
+.story p{margin:0 0 14px;color:#d6d4cf}
+.story ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.story li{padding:11px 0;border-bottom:1px solid var(--line);color:#d6d4cf}
+.film{padding-bottom:clamp(40px,6vw,80px)}
+.film .box{background:#000;border-radius:4px;overflow:hidden}
+.film video{width:100%;max-height:80svh;margin:0 auto;background:#000}
+.film.tall .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;background:var(--bg2)}
+.film.tall video{max-height:720px;width:auto;max-width:100%}
+.film.tall .vt{padding:clamp(20px,4vw,48px)}
+.film h2,.gal h2{font:800 clamp(24px,2.6vw,32px)/1.1 Archivo,sans-serif;letter-spacing:-.015em;margin:0 0 6px}
+.film .sub,.gal .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.gal{padding-bottom:clamp(48px,7vw,96px)}
+.mos{columns:3 300px;column-gap:14px}
+.mos button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:var(--bg2);cursor:zoom-in;break-inside:avoid;text-align:left;border-radius:4px;overflow:hidden}
+.mos img{width:100%;height:auto;transition:opacity .3s}
+.mos button:hover img{opacity:.85}
+.mos span{display:block;padding:9px 12px 11px;font-size:14px;color:var(--mute)}
+.next{display:block;border-top:1px solid var(--line);text-decoration:none;position:relative;overflow:hidden}
+.next .ph2{position:absolute;inset:0;opacity:.28;transition:opacity .5s}
+.next .ph2 img{width:100%;height:100%;object-fit:cover}
+.next:hover .ph2{opacity:.5}
+.next .wrap{position:relative;padding-block:clamp(48px,8vw,110px)}
+.next i{font-style:normal;color:var(--mute);font-size:15px}
+.next b{display:block;font:800 clamp(34px,5.5vw,72px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin-top:8px}
+/* à propos */
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px clamp(32px,6vw,96px);padding-block:clamp(48px,7vw,100px)}
+.about h1{font:800 clamp(38px,5.5vw,72px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:0 0 22px}
+.about p{color:#d6d4cf;max-width:58ch}
+.about h2{font:700 15px/1.3 Inter,sans-serif;color:var(--mute);margin:0 0 10px}
+.tools{display:grid;gap:22px}
+.tools ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.tools li{font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:999px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:clamp(48px,7vw,96px)}
+.mini a{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:4px;text-decoration:none}
+.mini img{width:100%;height:100%;object-fit:cover}
+.mini span{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-weight:600;font-size:15px}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-block:28px;color:var(--mute);font-size:15px}
+footer a{color:var(--ink)}
+/* visionneuse */
+dialog{border:0;padding:0;margin:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:rgba(5,5,6,.97);color:#fff}
+dialog::backdrop{background:#000}
+.lb{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;position:relative}
+.lbt{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:14px;color:var(--mute)}
+.lb figure{margin:0;display:grid;place-items:center;min-height:0;padding:0 64px}
+.lb figure img{max-height:100%;max-width:100%;object-fit:contain}
+.lb figcaption{text-align:center;padding:12px 16px 20px;font-size:15px}
+.lb button{width:44px;height:44px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-size:18px;border-radius:999px}
+.lb .nv{position:absolute;top:50%;transform:translateY(-50%)}
+.lb .pv{left:12px}
+.lb .nx{right:12px}
+@media(max-width:900px){.row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}.row:nth-child(even) .ph{order:0}.intro,.story,.about{grid-template-columns:minmax(0,1fr)}.film.tall .box{grid-template-columns:minmax(0,1fr)}.film.tall video{margin:0 auto}}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2){border-right:0}.facts div:nth-child(3){padding-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.lb figure{padding:0 6px}.lb .nv{top:auto;bottom:10px;transform:none}.nav{gap:0 16px}}
+@media(prefers-reduced-motion:reduce){.reel figure{transition:none}.ph img,.row:hover .ph img{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#"><i></i>Romain Bachmann</a>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#" data-r="">Projets</a>
+      <a href="#a-propos" data-r="a-propos">À propos</a>
+      <a href="https://github.com/rombmann">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer><div class="wrap"><span>Romain Bachmann · Modélisation, 3D, films et développement</span><a href="https://github.com/rombmann">github.com/rombmann</a></div></footer>
+
+<dialog id="lb" aria-label="Visionneuse">
+  <div class="lb">
+    <div class="lbt"><span id="lbT"></span><button type="button" id="lbX" aria-label="Fermer">✕</button></div>
+    <figure><img id="lbI" alt=""></figure>
+    <figcaption id="lbC"></figcaption>
+    <button type="button" class="nv pv" id="lbP" aria-label="Image précédente">←</button>
+    <button type="button" class="nv nx" id="lbN" aria-label="Image suivante">→</button>
+  </div>
+</dialog>
+
+<script>
+{
+const P = [
+ {id:'rb26',dir:'rb26',fit:1,t:'Calibre RB-26',k:'Horlogerie et CAO',y:'2026',
+  one:'Une grande complication modélisée pièce par pièce, qui donne l’heure suisse dans ma signature e-mail.',
+  tools:['Inventor 2027','iLogic','Python','Cloudflare Worker'],
+  lead:'Un vrai mouvement de montre, avec tourbillon, phase de lune et quantième, modélisé dans Inventor 2027 et animé pour que chaque e-mail affiche l’heure exacte.',
+  p:['Le calibre sert de signature e-mail. Quand le message est ouvert, un Worker Cloudflare choisit l’image qui correspond à l’heure suisse : les aiguilles, le jour, la date, le mois et la lune sont justes.',
+     'Tout le mouvement est modélisé et fonctionne : barillet avec ressort, rochet et cliquet, rouage, échappement à ancre suisse, balancier, ponts et pierres. Les engrenages sont générés par un script iLogic, en développante à 20°.'],
+  pts:['Tourbillon, phase de lune, jour, date, mois, bissextile et réserve de marche','Près de 840 images rendues depuis Inventor en trois minutes','Images allégées pour rester légères dans un e-mail','Remplace l’ancien cadran dessiné en Python'],
+  facts:[['Logiciel','Inventor 2027'],['Rendu','840 images'],['Usage','Signature e-mail']],
+  film:{src:'vid/rb26.mp4',poster:'vid/rb26.jpg',t:'Le mouvement en marche',d:'Animation rendue depuis Inventor.'},
+  link:['Voir le code','https://github.com/rombmann/rb-horloge'],
+  sz:['2000x1660','1800x1350','1800x1350','1600x1600','1600x1600','1200x1200','1400x1050','1104x2000','1170x1170','1600x1600'],
+  caps:['Le calibre RB-26, cadran carbone et tourbillon','La cage du tourbillon, le coq et le piton','Les ponts, vue d’ensemble','Le mouvement vu de dessus','Le mouvement en 3D, sans cadran','Le barillet vu de dessus','L’intérieur du barillet : ressort, rochet et cliquet','Vue éclatée du calibre','Le cadran avec le jour, la date et le mois','Le rouage : la force descend du barillet au tourbillon']},
+ {id:'flotte',dir:'flotte',t:'Flotte nucléaire',k:'Film 3D',y:'2026',
+  one:'Un court film en 3D : une flotte construite en direct, puis lancée en mer jusqu’à la reddition.',
+  tools:['Inventor','Blender','Python','ffmpeg'],
+  lead:'Un film d’une minute et demie qui raconte la construction d’une flotte puis sa première sortie en mer, du premier plan au générique.',
+  p:['Le film s’ouvre sur ma demande à Claude, puis on voit l’avion de chasse, le porte-avions et l’escorte se construire à l’écran. La flotte prend la mer, repère un petit bateau, lance la patrouille, tire des coups de semonce et obtient la reddition.',
+     'L’avion et le Benchy sont modélisés dans Inventor et exportés en GLB. La mise en scène, l’éclairage et la caméra sont pilotés par des scripts Python dans Blender, et le montage avec la bande-son est assemblé avec ffmpeg.'],
+  pts:['Huit plans, de l’ouverture au générique','Modèles Inventor exportés en GLB et OBJ','Caméra, lumière et rendu pilotés par script','Plus de vingt versions du montage avant la finale'],
+  facts:[['Durée','1 min 25'],['Rendu','Blender'],['Format','1080p, avec son']],
+  film:{src:'vid/flotte.mp4',poster:'vid/flotte.jpg',t:'Le film',d:'Version finale, avec le son.'},
+  sz:Array(11).fill('1920x1080'),
+  caps:['La flotte en mer','Le porte-avions et son escorte','L’ouverture du film','L’avion de chasse se construit à l’écran','La flotte assemblée','L’amiral','Les avions alignés sur le pont','Sur le pont du porte-avions','Coups de semonce autour du Benchy','Le Benchy hisse le drapeau blanc','Le titre de fin']},
+ {id:'singapour',dir:'singapour',t:'Marina Bay en 3D',k:'Ville en 3D et jeu',y:'2026',
+  one:'La baie de Singapour reconstruite entièrement par scripts dans Blender, de jour comme de nuit.',
+  tools:['Blender','Python','Godot','OpenStreetMap'],
+  lead:'Marina Bay Sands, les Gardens by the Bay, le pont Helix et le quartier d’affaires, générés par scripts et rendus comme des photos.',
+  p:['Rien n’est placé à la main : les bâtiments, les sols, les routes, les arbres et les lampadaires sont générés à partir des données OpenStreetMap et d’une bibliothèque Poly Haven. Après une modification, toute la scène se reconstruit d’un coup.',
+     'La même ville sert de terrain à un jeu Godot où l’on conduit dans les rues de la baie. Ces images sont les rendus finaux, version jour et version nuit.'],
+  pts:['Données OpenStreetMap pour les bâtiments et les sols','Arbres, herbes et lampadaires Poly Haven','Rendus jour et nuit','Jeu de conduite dans Godot 4'],
+  facts:[['Logiciel','Blender'],['Données','OpenStreetMap'],['Versions','Jour et nuit']],
+  sz:Array(13).fill('1920x1080'),
+  caps:['Marina Bay Sands au coucher du soleil','L’esplanade vue d’en haut','La skyline du quartier d’affaires','Les Supertrees des Gardens by the Bay','Sur le pont Helix','La promenade et les lettres SINGAPORE','Les lettres au téléobjectif','Survol de la baie','Le quai Fullerton','Bayfront Avenue, au niveau de la rue','Fullerton Road','Marina Bay Sands de nuit','La baie de nuit, vue du ciel']},
+ {id:'lausanne',dir:'lausanne',t:'Lausanne en 3D',k:'Ville en 3D et film',y:'2026',
+  one:'Le centre de Lausanne, du lac à la cathédrale, reconstruit à partir des données publiques suisses.',
+  tools:['Unreal Engine','Godot','Python','swisstopo'],
+  lead:'Environ 2,5 × 3 km de ville et 250 m de dénivelé, du bord du lac jusqu’à la cathédrale, avec un film de présentation.',
+  p:['Le projet reprend les leçons de Singapour et part de données officielles : le terrain swissALTI3D à 50 cm et les bâtiments swissBUILDINGS3D, avec des toits nets. Un seul modèle du réseau routier produit les chaussées, les bordures, les marquages et les ponts.',
+     'Les quartiers sont retravaillés un par un, comme la gare et le Flon, avec des façades par époque et des couleurs relevées sur place. On peut se promener librement dans la ville avec Godot, et le film est rendu sous Unreal Engine.'],
+  pts:['Terrain et bâtiments issus des données fédérales','Quartiers retravaillés un par un','Visite libre exportée pour Windows et Mac','Film de présentation en format cinéma'],
+  facts:[['Surface','2,5 × 3 km'],['Données','swisstopo'],['Film','1 min 27']],
+  film:{src:'vid/lausanne.mp4',poster:'vid/lausanne.jpg',t:'Le film',d:'Lausanne, la ville reconstruite à partir des données publiques.'},
+  sz:Array(11).fill('1920x800'),
+  caps:['La cathédrale et les collines','Le lac et la ville','La rive','La cathédrale en contre-plongée','La cathédrale vue du ciel','La vieille ville','La façade de la cathédrale','La cathédrale et les toits','La ville en grand angle','La cathédrale au-dessus de la vieille ville','Le lac et la ville vus du ciel']},
+ {id:'pellicule',dir:'pellicule',t:'Pellicule',k:'Application',y:'2026',
+  one:'L’appareil photo jetable partagé pour les mariages et les fêtes : tout se révèle le lendemain.',
+  tools:['Node.js','JavaScript','SQLite','App Store'],
+  lead:'Les invités scannent un QR code, entrent leur prénom et prennent quelques photos au rendu argentique. Personne ne les voit avant l’heure de la révélation.',
+  p:['Aucune inscription et rien à installer pour les invités. Chacun dispose de 10, 15, 24 ou 36 poses, avec l’une des quatre pellicules : Dorée 400, Douce 160, Argent 400 ou Nuit Flash. Le serveur refuse de montrer les photos avant l’heure choisie, organisateur compris.',
+     'J’ai aussi préparé toute la communication : fiches pour les stores, posts Instagram, flyers et vidéos publicitaires.'],
+  pts:['Défis photo, galerie filtrable et visionneuse plein écran','Espace organisateur : statistiques en direct, révélation anticipée, modération','Serveur Node.js sans dépendance, base SQLite intégrée','Fiches App Store et Play Store, posts et vidéos'],
+  facts:[['Type','Application'],['Pellicules','4 rendus'],['Poses','10 à 36']],
+  film:{src:'vid/pellicule.mp4',poster:'vid/pellicule.jpg',t:'La vidéo de lancement',d:'Format vertical pour les réseaux, 23 secondes.',tall:true},
+  sz:['2000x1336','1600x1068','1080x1350','1080x1350','1080x1350','1080x1350','1080x1920','1080x1920','1080x1920','1080x1920','1080x1920','1080x1920'],
+  caps:['Une invitée photographie les mariés','La fête vue par les invités','Post Instagram de lancement','Post Instagram : le négatif','Post Instagram : le ticket de labo','Post Instagram : la pochette','L’accueil de l’application','Rejoindre avec le QR code','L’appareil photo et son défi','Au labo : les photos restent cachées','La révélation dans la galerie','Créer un événement, ses défis et sa révélation']},
+ {id:'scl-studio',dir:'scl',t:'SCL Studio',k:'Outil d’automatisme',y:'2026',
+  one:'Un éditeur et simulateur de programmes d’automate SCL, relié à TIA Portal.',
+  tools:['JavaScript','SCL','TIA Portal','PowerShell'],
+  lead:'On écrit le code SCL, on le simule cycle par cycle avec les entrées et les sorties, puis on l’envoie dans TIA Portal en un clic.',
+  p:['Tout tient dans un seul fichier HTML qui fonctionne hors ligne. Pendant la simulation, la valeur de chaque variable s’affiche à côté de sa ligne et un chronogramme trace leur évolution dans le temps.',
+     'Un pont PowerShell envoie le code dans TIA Portal V21, lance la compilation et relit les variables de l’automate. Huit leçons guidées permettent d’apprendre le SCL pas à pas.'],
+  pts:['Huit leçons avec vérification automatique et indices','Valeurs en direct et chronogramme','Catalogue d’instructions avec fiches et recherche','Export .scl prêt pour TIA Portal'],
+  facts:[['Type','Éditeur et simulateur'],['Cible','TIA Portal V21'],['Leçons','8']],
+  sz:Array(5).fill('1600x1000'),
+  caps:['L’éditeur et le projet convoyeur','La simulation en marche','Le chronogramme','Les leçons guidées','L’aide-mémoire SCL']}
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src = (p, i) => `img/${p.dir}/${String(i + 1).padStart(2, '0')}.jpg`;
+const nn = i => String(i + 1).padStart(2, '0');
+const app = document.getElementById('app');
+let timer = null;
+
+const home = () => `
+<section class="reel" aria-label="Projets à la une">
+  ${P.map((p, i) => `<figure class="${i ? '' : 'on'}${p.fit ? ' fit' : ''}"><img src="${src(p, 0)}" alt="${esc(p.caps[0])}" ${i ? 'loading="lazy"' : ''}></figure>`).join('')}
+  <div class="cap wrap">
+    <h1>Je modélise, j’anime et je code.</h1>
+    <p>Une montre pièce par pièce, des films en 3D, des villes entières reconstruites à partir de données, une application et des outils pour l’automatisme.</p>
+    <div class="now"><a id="nowA" href="#${P[0].id}">${esc(P[0].t)} →</a>
+      <div class="dots">${P.map((p, i) => `<button type="button" data-d="${i}" aria-label="${esc(p.t)}" aria-current="${!i}"></button>`).join('')}</div></div>
+  </div>
+</section>
+<section class="wrap intro"><h2>Six projets</h2><p>Chaque projet a sa page, avec l’histoire, les étapes de fabrication, le film quand il y en a un et toutes les meilleures images.</p></section>
+<section class="wrap rows" aria-label="Liste des projets">
+  ${P.map((p, i) => `<a class="row" href="#${p.id}">
+    <div class="ph${p.fit ? ' fit' : ''}"><img src="${src(p, 0)}" alt="${esc(p.caps[0])}" loading="lazy"></div>
+    <div><span class="num">${nn(i)} · ${esc(p.k)}</span><h3>${esc(p.t)}</h3><p>${esc(p.one)}</p>
+    <div class="chips">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div><span class="more">Voir le projet</span></div></a>`).join('')}
+</section>`;
+
+const page = (p, i) => {
+  const nx = P[(i + 1) % P.length];
+  const f = p.film;
+  return `
+<section class="hero${p.fit ? ' fit' : ''}"><img src="${src(p, 0)}" alt="${esc(p.caps[0])}">
+  <div class="cap wrap"><a class="back" href="#">← Tous les projets</a><h1>${esc(p.t)}</h1></div></section>
+<div class="wrap">
+  <div class="facts"><div><i>Domaine</i><b>${esc(p.k)}</b></div>${p.facts.map(([a, b]) => `<div><i>${esc(a)}</i><b>${esc(b)}</b></div>`).join('')}</div>
+  <section class="story">
+    <div><p class="lead">${esc(p.lead)}</p><div class="chips">${p.tools.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      ${p.link ? `<div class="now"><a href="${p.link[1]}">${esc(p.link[0])} ↗</a></div>` : ''}</div>
+    <div><h2>Le projet</h2>${p.p.map(x => `<p>${esc(x)}</p>`).join('')}<h2 style="margin-top:22px">En bref</h2><ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  </section>
+  ${f ? `<section class="film${f.tall ? ' tall' : ''}">${f.tall
+      ? `<div class="box"><div class="vt"><h2>${esc(f.t)}</h2><p class="sub">${esc(f.d)}</p></div><video controls playsinline preload="none" poster="${f.poster}" src="${f.src}"></video></div>`
+      : `<h2>${esc(f.t)}</h2><p class="sub">${esc(f.d)}</p><div class="box"><video controls playsinline preload="none" poster="${f.poster}" src="${f.src}"></video></div>`}</section>` : ''}
+  <section class="gal"><h2>Galerie</h2><p class="sub">${p.caps.length} images · clique pour agrandir</p>
+    <div class="mos">${p.caps.map((c, j) => { const [w, h] = p.sz[j].split('x'); return `<button type="button" data-i="${j}"><img src="${src(p, j)}" alt="${esc(c)}" width="${w}" height="${h}" loading="lazy"><span>${esc(c)}</span></button>`; }).join('')}</div></section>
+</div>
+<a class="next" href="#${nx.id}"><div class="ph2"><img src="${src(nx, 0)}" alt="" loading="lazy"></div><div class="wrap"><i>Projet suivant</i><b>${esc(nx.t)} →</b></div></a>`;
+};
+
+const about = () => `
+<div class="wrap">
+  <section class="about">
+    <div><h1>À propos</h1>
+      <p>Je m’appelle Romain Bachmann. J’aime fabriquer des choses précises et les montrer en images : une montre modélisée jusqu’au ressort du barillet, une ville reconstruite à partir des données de swisstopo, un film monté plan par plan.</p>
+      <p>Je travaille beaucoup par scripts : les engrenages, les villes et les rendus sont générés par du code, ce qui permet de tout reconstruire après chaque modification. Je développe aussi des applications et des outils, comme Pellicule et SCL Studio.</p>
+      <div class="now"><a href="https://github.com/rombmann">Mon GitHub ↗</a></div></div>
+    <div class="tools">
+      <div><h2>CAO et horlogerie</h2><ul><li>Inventor</li><li>iLogic</li><li>Mises en plan</li></ul></div>
+      <div><h2>3D, films et jeux</h2><ul><li>Blender</li><li>Unreal Engine</li><li>Godot</li><li>ffmpeg</li></ul></div>
+      <div><h2>Code</h2><ul><li>Python</li><li>JavaScript</li><li>Node.js</li><li>PowerShell</li><li>SCL</li></ul></div>
+      <div><h2>Automatisme</h2><ul><li>TIA Portal</li><li>Automates Siemens</li></ul></div>
+    </div>
+  </section>
+  <div class="mini">${P.map(p => `<a href="#${p.id}"><img src="${src(p, 0)}" alt="" loading="lazy"><span>${esc(p.t)}</span></a>`).join('')}</div>
+</div>`;
+
+/* défilement des couvertures */
+const reel = () => {
+  const figs = [...app.querySelectorAll('.reel figure')], dots = [...app.querySelectorAll('.dots button')], a = document.getElementById('nowA');
+  let k = 0;
+  const go = n => {
+    k = (n + P.length) % P.length;
+    figs.forEach((f, i) => f.classList.toggle('on', i === k));
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === k)));
+    a.href = '#' + P[k].id; a.textContent = P[k].t + ' →';
+  };
+  dots.forEach((d, i) => d.addEventListener('click', () => { go(i); restart(); }));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const restart = () => { clearInterval(timer); if (!still) timer = setInterval(() => go(k + 1), 5000); };
+  restart();
+};
+
+/* visionneuse */
+const lb = document.getElementById('lb'), lbI = document.getElementById('lbI'), lbC = document.getElementById('lbC'), lbT = document.getElementById('lbT');
+let cur = null, ci = 0;
+const show = () => {
+  ci = (ci + cur.caps.length) % cur.caps.length;
+  lbI.src = src(cur, ci); lbI.alt = cur.caps[ci]; lbC.textContent = cur.caps[ci];
+  lbT.textContent = `${cur.t} · ${ci + 1} / ${cur.caps.length}`;
+};
+document.getElementById('lbX').addEventListener('click', () => lb.close());
+document.getElementById('lbP').addEventListener('click', () => { ci--; show(); });
+document.getElementById('lbN').addEventListener('click', () => { ci++; show(); });
+lb.addEventListener('click', e => { if (e.target.tagName === 'FIGURE') lb.close(); });
+document.addEventListener('keydown', e => {
+  if (!lb.open) return;
+  if (e.key === 'ArrowLeft') { ci--; show(); }
+  if (e.key === 'ArrowRight') { ci++; show(); }
+});
+
+/* routes */
+const route = () => {
+  clearInterval(timer);
+  if (lb.open) lb.close();
+  const h = decodeURIComponent(location.hash.slice(1));
+  const i = P.findIndex(p => p.id === h);
+  if (i >= 0) {
+    cur = P[i];
+    app.innerHTML = page(P[i], i);
+    document.title = P[i].t + ' · Romain Bachmann';
+    for (const b of app.querySelectorAll('.mos button')) b.addEventListener('click', () => {
+      ci = Number(b.dataset.i); show();
+      try { lb.showModal(); } catch (e) { lb.setAttribute('open', ''); }
+    });
+  } else if (h === 'a-propos') {
+    app.innerHTML = about(); document.title = 'À propos · Romain Bachmann';
+  } else {
+    app.innerHTML = home(); document.title = 'Romain Bachmann, projets'; reel();
+  }
+  const sec = h === 'a-propos' ? 'a-propos' : '';
+  for (const a of document.querySelectorAll('.nav a[data-r]')) { if (a.dataset.r === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  scrollTo(0, 0);
+};
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
