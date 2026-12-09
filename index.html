@@ -96,6 +96,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .film .sub,.gal .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
 .gal{padding-bottom:clamp(48px,7vw,96px)}
 .mos{columns:3 300px;column-gap:14px}
+.mos.even{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mos.even button{margin:0}
 .mos button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:var(--bg2);cursor:zoom-in;break-inside:avoid;text-align:left;border-radius:4px;overflow:hidden}
 .mos img{width:100%;height:auto;transition:opacity .3s}
 .mos button:hover img{opacity:.85}
@@ -234,7 +236,8 @@ const P = [
 ];
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const src = (p, i) => `img/${p.dir}/${String(i + 1).padStart(2, '0')}.jpg`;
+const V = '20261209c';
+const src = (p, i) => `img/${p.dir}/${String(i + 1).padStart(2, '0')}.jpg?v=${V}`;
 const nn = i => String(i + 1).padStart(2, '0');
 const app = document.getElementById('app');
 let timer = null;
@@ -271,10 +274,10 @@ const page = (p, i) => {
     <div><h2>Le projet</h2>${p.p.map(x => `<p>${esc(x)}</p>`).join('')}<h2 style="margin-top:22px">En bref</h2><ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
   </section>
   ${f ? `<section class="film${f.tall ? ' tall' : ''}">${f.tall
-      ? `<div class="box"><div class="vt"><h2>${esc(f.t)}</h2><p class="sub">${esc(f.d)}</p></div><video controls playsinline preload="none" poster="${f.poster}" src="${f.src}"></video></div>`
-      : `<h2>${esc(f.t)}</h2><p class="sub">${esc(f.d)}</p><div class="box"><video controls playsinline preload="none" poster="${f.poster}" src="${f.src}"></video></div>`}</section>` : ''}
+      ? `<div class="box"><div class="vt"><h2>${esc(f.t)}</h2><p class="sub">${esc(f.d)}</p></div><video controls playsinline preload="none" poster="${f.poster}?v=${V}" src="${f.src}?v=${V}"></video></div>`
+      : `<h2>${esc(f.t)}</h2><p class="sub">${esc(f.d)}</p><div class="box"><video controls playsinline preload="none" poster="${f.poster}?v=${V}" src="${f.src}?v=${V}"></video></div>`}</section>` : ''}
   <section class="gal"><h2>Galerie</h2><p class="sub">${p.caps.length} images · clique pour agrandir</p>
-    <div class="mos">${p.caps.map((c, j) => { const [w, h] = p.sz[j].split('x'); return `<button type="button" data-i="${j}"><img src="${src(p, j)}" alt="${esc(c)}" width="${w}" height="${h}" loading="lazy"><span>${esc(c)}</span></button>`; }).join('')}</div></section>
+    <div class="mos${new Set(p.sz).size === 1 ? ' even' : ''}">${p.caps.map((c, j) => { const [w, h] = p.sz[j].split('x'); return `<button type="button" data-i="${j}"><img src="${src(p, j)}" alt="${esc(c)}" width="${w}" height="${h}" loading="lazy"><span>${esc(c)}</span></button>`; }).join('')}</div></section>
 </div>
 <a class="next" href="#${nx.id}"><div class="ph2"><img src="${src(nx, 0)}" alt="" loading="lazy"></div><div class="wrap"><i>Projet suivant</i><b>${esc(nx.t)} →</b></div></a>`;
 };
